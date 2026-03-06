@@ -1,30 +1,10 @@
 const { SlashCommandBuilder, AttachmentBuilder, ChatInputCommandInteraction, EmbedBuilder } = require('discord.js');
 const { createCanvas, loadImage } = require("canvas");
+const { loadChampionImage, loadIconImage } = require('../utils/imagesLoader');
+const { formartParticipant } = require('../utils/formatUtils');
 
 let VERSION = '';
 let allItems = null;
-
-async function loadChampionImage(champion) {
-    const url = `https://ddragon.leagueoflegends.com/cdn/${VERSION}/img/champion/${champion}.png`;
-    try {
-        const img = await loadImage(url);
-        return img;
-    } catch (e) {
-        throw new Error(`Failed to load image for champion: ${champion} (${url})`);
-    }
-}
-
-async function loadIconImage(id) {
-    const url = `https://ddragon.leagueoflegends.com/cdn/${VERSION}/img/item/${id}.png`;
-    try {
-        const img = await loadImage(url);
-        return img;
-    } catch (e) {
-        throw new Error(`Failed to load image for item: ${id} (${url})`);
-    }
-
-}
-
 
 module.exports = {
     name: 'duoq',
@@ -128,22 +108,7 @@ module.exports = {
                     const participant = game.info?.participants?.find(p => p.puuid === puuid);
                     if (!participant) return null;
 
-                    return {
-                        champion: participant.championName,
-                        kills: participant.kills,
-                        deaths: participant.deaths,
-                        assists: participant.assists,
-                        win: participant.win,
-                        items: [
-                            participant.item0,
-                            participant.item1,
-                            participant.item2,
-                            participant.item3,
-                            participant.item4,
-                            participant.item5,
-                            participant.item6
-                        ]
-                    };
+                    return formartParticipant(participant);
                 })
                 .filter(Boolean);
 
